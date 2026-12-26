@@ -7,7 +7,7 @@ The MIT license in [LICENSE](LICENSE) applies to the original C Lab code. The ed
 | Componente / Component | Uso, origem e avisos / Purpose, source, and notices |
 | --- | --- |
 | CodeMirror 6, Lezer e dependências / dependencies | Editor de C no navegador. As versões estão no [lockfile](https://github.com/tmlyyy/c-lab/blob/main/editor/package-lock.json). O [aviso do editor](dist/vendor/c-editor-LICENSES.txt) cobre os 15 pacotes de execução do bundle. O esbuild é uma dependência MIT de build. |
-| YoWASP Clang/LLD 21.1.4 | [Apache 2.0](dist/vendor/llvm-notices/yowasp-LICENSE.txt) · [LLVM](dist/vendor/llvm-notices/llvm-LICENSE.txt) · [wasi-libc](dist/vendor/llvm-notices/wasi-libc-LICENSE.txt). See inventory status below. |
+| YoWASP Clang/LLD 21.1.4 | [Apache 2.0](dist/vendor/llvm-notices/yowasp-LICENSE.txt) · [LLVM](dist/vendor/llvm-notices/llvm-LICENSE.txt) · [wasi-libc](dist/vendor/llvm-notices/wasi-libc-LICENSE.txt). Consulte os avisos por componente abaixo. See individual notices below. |
 | DM Sans e JetBrains Mono | Arquivos oficiais TTF do catálogo Google Fonts na revisão fixa `5026800714d07231937d92eb4cceabf06e05d74e193`. [Origem DM Sans](https://github.com/google/fonts/tree/5026800714d07231937d92eb4cceabf06e05d74e193/ofl/dmsans) · [DM Sans OFL](dist/vendor/dm-sans-OFL.txt) · [Origem JetBrains Mono](https://github.com/google/fonts/tree/5026800714d07231937d92eb4cceabf06e05d74e193/ofl/jetbrainsmono) · [JetBrains Mono OFL](dist/vendor/jetbrains-mono-OFL.txt). |
 | Norminette 3.3.60 | Validador oficial da 42 usado sem alterações no Modo Norm. O C Lab dispensa o cabeçalho institucional na apresentação e no resultado de estilo. [Código-fonte](https://github.com/42School/norminette/tree/3.3.60) · [Distribuição PyPI](https://pypi.org/project/norminette/3.3.60/) · [MIT](dist/vendor/norm-notices/Norminette-LICENSE). |
 | Pyodide 0.27.7 e CPython 3.12.7 | Runtime WebAssembly carregado localmente sob demanda. A distribuição do runtime está fixada por SHA-256. [Código-fonte Pyodide, patches e instruções de build](https://github.com/pyodide/pyodide/tree/0.27.7) · [MPL 2.0](dist/vendor/norm-notices/pyodide-LICENSE) · [CPython 3.12.7](https://github.com/python/cpython/tree/v3.12.7) · [Licença e avisos CPython](dist/vendor/norm-notices/CPython-LICENSE). |
@@ -27,7 +27,7 @@ SHA-256 dos arquivos tipográficos / Font file SHA-256
 
 
 
-## Redistribution review • v1.0.0 candidate
+## Redistribuição / Redistribution • v1.0.0
 
 Retain the linked files in source and binary distributions. MIT covers the project's own work only. These separately licensed components can accompany MIT code if their conditions are met. This inventory does not grant rights to unverified material.
 
@@ -35,7 +35,7 @@ Retain the linked files in source and binary distributions. MIT covers the proje
 - **Fonts.** Retain each SIL OFL 1.1 text and copyright. Do not sell fonts by themselves. Respect reserved font names on modification.
 - **Style.** Keep Norminette MIT and PSF, Emscripten, LLVM, musl, libffi, Expat, zlib, bzip2, mpdecimal and MiniLZ4 terms. For Pyodide executable redistribution, provide recipients with corresponding MPL-covered source at the tagged source link above, including any future changes to covered files, and keep the MPL notice. Verify ongoing source access or mirror the exact sources before distribution. Separate application files retain MIT. See [MPL 2.0 §3](https://www.mozilla.org/en-US/MPL/2.0/).
 
-O inventário abaixo registra as origens identificadas e distingue as reconstruções verificadas das pendentes. As referências de autoria dos exercícios descrevem a intenção do projeto. A revisão interna não comprova exclusividade nem substitui a confirmação de autoria.
+Mantenha estes avisos e os textos das licenças junto aos arquivos distribuídos. Os links abaixo identificam as fontes correspondentes.
 
 ### Source and redistribution evidence updated in December 2026
 
@@ -43,11 +43,16 @@ O inventário abaixo registra as origens identificadas e distingue as reconstru�
 | --- | --- |
 | Pyodide and hiwire | Recipients can download the [corresponding Pyodide source tarball](https://codeload.github.com/pyodide/pyodide/tar.gz/8250fdc3dc7bfd587fd8f4cc267e173095c58445) and [hiwire source tarball](https://codeload.github.com/hoodmane/hiwire/tar.gz/6a1e67280a15d929ebeceee54a6358c9c8d5f697). Both use MPL 2.0. The Pyodide release build pins hiwire and its CPython patches in [cpython/Makefile](https://github.com/pyodide/pyodide/blob/8250fdc3dc7bfd587fd8f4cc267e173095c58445/cpython/Makefile). C Lab installs these third-party binaries unmodified. Retain both MPL texts, this source offer and the additional [CPython notices](dist/vendor/norm-notices/CPython-third-party.txt). The in-app About page links this notice. |
 
-## LLVM 21.1.4 • verification in progress / verificação em curso
+## YoWASP Clang 21.1.4-3 • Compilador e runtime / Compiler and runtime
 
-Source snapshot only. Distribution of the compiler remains on hold. O pacote do compilador ainda não está liberado para redistribuição.
+O campo ISC do pacote npm diverge do README e do arquivo de licença Apache 2.0 do projeto Clang. Preservamos os dois avisos. Não presumimos que sejam licenças alternativas nem que uma delas cubra todos os componentes. O C Lab alterou o carregador JavaScript e o limite de memória do módulo principal, como descrito abaixo.
 
-- [YoWASP build and wrapper](https://github.com/YoWASP/clang/tree/6fefe88ec369f5bc5e2aa12760faa7b2cb47551d) · [producer run](https://github.com/YoWASP/clang/actions/runs/18818073384) · [npm attestation](https://registry.npmjs.org/-/npm/v1/attestations/@yowasp%2fclang@21.1.4-3). The wrapper README specifies Apache 2.0. Resolve the differing ISC package metadata before release.
-- [LLVM fork](https://github.com/YoWASP/llvm-project/tree/c37f6c36d202f1454181a98a68fda9fb44b45671) includes LLVM, Clang, LLD, compiler-rt, libc++ and libc++abi. See the component texts in dist/vendor/llvm-notices. Upstream uses WASI SDK 27 to build the tools.
-- [wasi-libc](https://github.com/WebAssembly/wasi-libc/tree/93bd1f6048b163ca9b12336a4758a6f5c11c908c) includes separately licensed musl, cloudlibc and musl-fts. Retain copyright, license and disclaimer texts and the applicable allocator notices.
-- C Lab changes the LLVM core memory maximum to 2048 pages, redirects resource reads through a verifier and compresses the assets. The build inventories the sysroot and extracts notices. Confirm the inventory against the bundled runtime JS, WASI adapter, SDK libraries and upstream third-party notices before distributing any binaries.
+The following notices accompany the browser toolchain. Package metadata does not replace individual component terms.
+
+- **YoWASP Clang/LLD.** The [npm template](https://github.com/YoWASP/clang/blob/6fefe88ec369f5bc5e2aa12760faa7b2cb47551d/npmjs/package-in.json) declares ISC. The [package README](https://github.com/YoWASP/clang/blob/6fefe88ec369f5bc5e2aa12760faa7b2cb47551d/npmjs/README.md) and [repository license](https://github.com/YoWASP/clang/blob/6fefe88ec369f5bc5e2aa12760faa7b2cb47551d/LICENSE.txt) specify [Apache 2.0](dist/vendor/llvm-notices/yowasp-LICENSE.txt). We retain the Apache text and the [ISC notice from the same author](dist/vendor/llvm-notices/runtime-ISC.txt). This does not establish dual licensing. [Package notices](dist/vendor/toolchain-21/NOTICES.txt).
+- **JavaScript.** [YoWASP runtime 11.0.67](https://github.com/YoWASP/runtime-js) • [ISC copyright and permission](dist/vendor/llvm-notices/runtime-ISC.txt). [nanotar](https://github.com/unjs/nanotar) • [MIT](dist/vendor/llvm-notices/nanotar-MIT.txt).
+- **WebAssembly components.** [Jco 1.15.1](https://github.com/bytecodealliance/jco/tree/jco-v1.15.1) and the [WASI Preview 1 adapter project](https://github.com/bytecodealliance/wasmtime/tree/main/crates/wasi-preview1-component-adapter) • [Apache 2.0 with LLVM exception](dist/vendor/llvm-notices/jco-wasmtime-LICENSE.txt).
+- **LLVM.** [Toolchain sources](https://github.com/YoWASP/llvm-project/tree/c37f6c36d202f1454181a98a68fda9fb44b45671) built using [WASI SDK 27](https://github.com/WebAssembly/wasi-sdk/tree/wasi-sdk-27). [LLVM](dist/vendor/llvm-notices/llvm-LICENSE.txt), [Clang](dist/vendor/llvm-notices/clang-LICENSE.txt), [LLD](dist/vendor/llvm-notices/lld-LICENSE.txt), [compiler-rt](dist/vendor/llvm-notices/compiler-rt-LICENSE.txt), [libc++](dist/vendor/llvm-notices/libcxx-LICENSE.txt), [libc++abi](dist/vendor/llvm-notices/libcxxabi-LICENSE.txt), [libunwind](dist/vendor/llvm-notices/libunwind-LICENSE.txt).
+- **[wasi-libc](https://github.com/WebAssembly/wasi-libc/tree/93bd1f6048b163ca9b12336a4758a6f5c11c908c).** [Overview](dist/vendor/llvm-notices/wasi-libc-LICENSE.txt), [Apache with LLVM exceptions](dist/vendor/llvm-notices/wasi-LICENSE-APACHE-LLVM.txt), [Apache](dist/vendor/llvm-notices/wasi-LICENSE-APACHE.txt), [MIT](dist/vendor/llvm-notices/wasi-LICENSE-MIT.txt), [musl](dist/vendor/llvm-notices/musl-LICENSE.txt), [cloudlibc](dist/vendor/llvm-notices/cloudlibc-LICENSE.txt), [musl-fts](dist/vendor/llvm-notices/wasi-COPYING.txt), [allocators](dist/vendor/llvm-notices/allocators.txt).
+
+**Alterações / Changes by C Lab.** In toolchain-21/bundle.mjs, C Lab routes resource requests through a size-limited loader with SHA-256 verification and selects the browser path. In toolchain-21/llvm.core.wasm.gz, C Lab caps the main module's linear memory at 2048 pages (128 MiB). C Lab gzip-compresses the modules and resource archive for delivery.

@@ -69,3 +69,6 @@ vendor/norm-runtime/pyodide.asm.js
 vendor/norm-runtime/pyodide.asm.wasm
 vendor/norm-runtime/pyodide.mjs
 vendor/norm-runtime/python_stdlib.zip
+vendor/llvm-notices/runtime-ISC.txt
+vendor/llvm-notices/jco-wasmtime-LICENSE.txt
+vendor/llvm-notices/nanotar-MIT.txt
