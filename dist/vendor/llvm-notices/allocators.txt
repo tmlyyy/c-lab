@@ -1,0 +1,20 @@
+WebAssembly/wasi-libc 93bd1f6048b163ca9b12336a4758a6f5c11c908c
+emmalloc/emmalloc.c
+/*
+ * Copyright 2018 The Emscripten Authors.  All rights reserved.
+ * Emscripten is available under two separate licenses, the MIT license and the
+ * University of Illinois/NCSA Open Source License.  Both these licenses can be
+ * found in the LICENSE file.
+
+ */
+See also ../norm-notices/Emscripten-LICENSE
+
+dlmalloc/src/malloc.c
+/*
+  This is a version (aka dlmalloc) of malloc/free/realloc written by
+  Doug Lea and released to the public domain, as explained at
+  http://creativecommons.org/publicdomain/zero/1.0/ Send questions,
+  comments, complaints, performance data, etc to dl@cs.oswego.edu
+
+
+*/

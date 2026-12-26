@@ -1,0 +1,16 @@
+.env
+.env.*
+.openai/
+node_modules/
+__pycache__/
+dist/vendor/c-editor.mjs
+dist/vendor/*.gz
+dist/vendor/toolchain-*/
+
+dist/vendor/norm-runtime/
+dist/LICENSE
+dist/THIRD_PARTY_NOTICES.md
+
+llvm-inventory.json
+*.tgz
+*.zip

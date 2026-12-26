@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 340" role="img" aria-labelledby="title description">
+  <title id="title">C Lab</title>
+  <desc id="description">Learn. Code. Test. Repeat.</desc>
+  <rect x="1" y="1" width="1278" height="338" rx="23" fill="#18191c" stroke="#42434c" stroke-width="2"/>
+  <path d="M32 62h1216" fill="none" stroke="#42434c"/>
+  <circle cx="54" cy="33" r="5" fill="#ef535f"/>
+  <path d="M78 33h23" stroke="#81838d" stroke-width="3" stroke-linecap="round"/>
+  <g text-anchor="middle">
+    <text x="640" y="202" fill="#f5f5f5" font-family="DM Sans, system-ui, sans-serif" font-weight="800" font-size="112" letter-spacing="-5"><tspan fill="#ef535f">C</tspan> Lab<tspan fill="#ef535f">_</tspan></text>
+    <text x="640" y="259" fill="#c8c9d1" font-family="JetBrains Mono, monospace" font-size="24" letter-spacing="2">Learn. Code. Test. Repeat.</text>
+  </g>
+</svg>

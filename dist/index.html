@@ -1,0 +1,158 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#18191c">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; base-uri 'none'; form-action 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self'; connect-src 'self'; worker-src 'self'">
+  <meta name="application-version" content="1.0.0">
+  <meta name="description" content="C Lab, an independent C programming practice workspace.">
+  <title>C Lab — Learn. Code. Test. Repeat.</title>
+  <link rel="icon" href="./favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="./styles.css">
+  <script type="module" src="./app.mjs"></script>
+</head>
+<body>
+  <a class="skip-link" href="#main-content" data-text="skip"></a>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="#home" aria-label="C Lab">
+        <span class="brand-mark" aria-hidden="true">C<span>.</span></span>
+        <span class="brand-word">C<span> Lab</span></span>
+      </a>
+      <nav class="main-nav" data-label="navLabel">
+        <a href="#home" data-nav="home" data-text="home"></a>
+        <a href="#exercises" data-nav="exercises" data-text="exercises"></a>
+        <a href="#challenge" data-nav="challenge" data-text="challenges"></a>
+        <a href="#progress" data-nav="progress" data-text="progress"></a>
+        <a href="#about" data-nav="about" data-text="about"></a>
+      </nav>
+      <label class="language-picker">
+        <span class="language-icon" aria-hidden="true"></span>
+        <span class="sr-only" data-text="language"></span>
+        <select id="locale" data-label="language">
+          <option value="en" lang="en">EN</option>
+          <option value="pt-BR" lang="pt-BR">PT-BR</option>
+        </select>
+      </label>
+    </div>
+  </header>
+
+  <main id="main-content" tabindex="-1">
+    <p id="storage-warning" class="storage-warning" role="status" data-text="storageUnavailable" hidden></p>
+    <div id="page" class="page"></div>
+
+    <section id="workspace" class="workspace" data-label="exerciseWorkspace" hidden>
+      <div class="workspace-bar">
+        <div id="breadcrumb" class="breadcrumb"></div>
+        <div class="work-status">
+          <span id="work-status"></span>
+
+        </div>
+      </div>
+      <nav class="mobile-panes" data-label="exerciseWorkspace">
+        <button type="button" data-pane="guide" data-text="guide"></button>
+        <button type="button" data-pane="editor" data-text="editor"></button>
+        <button type="button" data-pane="tests" data-text="results"></button>
+      </nav>
+      <div id="workgrid" class="workgrid">
+        <section class="panel guide-panel" aria-labelledby="exercise-title">
+          <div class="guide-header">
+            <div class="guide-tabs" role="tablist" data-label="exerciseWorkspace">
+              <button type="button" id="tab-description" role="tab" data-guide="description" aria-controls="guide-content" data-text="description"></button>
+              <button type="button" id="tab-hints" role="tab" data-guide="hints" aria-controls="guide-content" data-text="hints"></button>
+              <button type="button" id="tab-execution" role="tab" data-guide="execution" aria-controls="guide-content" data-text="pilotWalkthrough"></button>
+              <button type="button" id="tab-pseudocode" role="tab" data-guide="pseudocode" aria-controls="guide-content" data-text="pseudocode"></button>
+            </div>
+          </div>
+          <div class="guide-scroll">
+            <div class="guide-title">
+              <div id="exercise-badges" class="exercise-badges"></div>
+              <h1 id="exercise-title"></h1>
+            </div>
+            <div id="guide-content" class="guide-content" role="tabpanel" aria-labelledby="tab-description" tabindex="0"></div>
+            <div id="challenge-next" class="challenge-next" hidden></div>
+          </div>
+        </section>
+
+        <div id="resize" class="resize" role="separator" tabindex="0" aria-orientation="vertical"
+          aria-valuemin="51" aria-valuemax="70" aria-valuenow="60" aria-controls="workgrid" data-label="resize"></div>
+
+        <section id="editor-panel" class="panel editor-panel" aria-labelledby="editor-title" tabindex="-1">
+          <div class="panel-bar">
+            <h2 id="editor-title"><span class="icon code-icon" aria-hidden="true"></span><span data-text="editor"></span></h2>
+            <div class="panel-actions">
+              <label class="norm-toggle"><input id="norm-mode" type="checkbox" role="switch" aria-describedby="norm-mode-help"><span data-text="normMode"></span></label>
+              <span id="norm-mode-help" class="sr-only" data-text="normAboutIntro"></span>
+              <button id="code-help" class="text-button" type="button" data-text="help" aria-haspopup="dialog"></button>
+              <button id="reset" class="text-button" type="button" data-text="reset" aria-haspopup="dialog"></button>
+            </div>
+          </div>
+          <div id="editor-files" class="editor-files" data-label="currentFile"></div>
+          <div id="code-editor" class="code-editor"></div>
+          <div class="editor-footer">
+            <span id="cursor"></span><span id="editor-shortcuts" data-text="shortcuts"></span><span class="runtime-label">C11</span>
+          </div>
+        </section>
+
+        <section id="results-panel" class="panel tests-panel" aria-labelledby="tests-title">
+          <div class="panel-bar tests-bar">
+            <h2 id="tests-title"><span class="icon tests-icon" aria-hidden="true"></span><span data-text="tests"></span></h2>
+            <div class="panel-actions test-actions">
+              <label class="sr-only" for="run-target" data-text="chooseRun"></label>
+              <select id="run-target" class="run-target"></select>
+              <button id="run" class="button secondary compact" type="button">
+                <span class="icon play-icon" aria-hidden="true"></span><span id="run-label" data-text="run"></span>
+              </button>
+              <button id="submit" class="button primary compact" type="button" data-text="submit"></button>
+            </div>
+          </div>
+          <div class="tests-content">
+            <div class="test-status">
+              <p id="test-summary" role="status"></p>
+              <label class="whitespace-switch"><input type="checkbox" id="whitespace"><span data-text="showInvisible"></span></label>
+            </div>
+            <p id="challenge-cases" class="case-note" data-text="challengeCases" hidden></p>
+            <div id="case-list" class="case-list" data-label="testList" role="group"></div>
+            <div id="norm-result" class="norm-result" hidden></div>
+            <div id="diagnostic" class="diagnostic" hidden></div>
+            <div id="comparison" class="comparison" data-label="resultTests"></div>
+          </div>
+        </section>
+      </div>
+    </section>
+  </main>
+
+  <footer id="footer" class="footer"><span data-text="footer"></span><span data-text="footerLocal"></span></footer>
+
+  <dialog id="reset-dialog" aria-labelledby="reset-title">
+    <div class="dialog-header"><h2 id="reset-title" data-text="resetTitle"></h2></div>
+    <p data-text="resetBody"></p>
+    <form method="dialog" class="dialog-actions">
+      <button class="button secondary" value="cancel" autofocus type="submit" data-text="cancel"></button>
+      <button class="button primary" value="reset" type="submit" data-text="reset"></button>
+    </form>
+  </dialog>
+
+  <dialog id="help-dialog" aria-labelledby="help-title">
+    <div class="dialog-header">
+      <h2 id="help-title" data-text="helpTitle"></h2>
+      <form method="dialog"><button class="text-button" type="submit" data-text="close"></button></form>
+    </div>
+    <p data-text="helpBody"></p>
+    <div id="help-context" hidden><p id="help-context-label" class="small-label"></p><pre id="help-snippet"></pre></div>
+    <div class="help-actions">
+      <button class="button secondary compact" type="button" data-help="code" data-text="explainCode"></button>
+      <button class="button secondary compact" type="button" data-help="start" data-text="startHelp"></button>
+      <button class="button secondary compact" type="button" data-help="error" data-text="explainError"></button>
+    </div>
+    <form id="help-form" class="help-form">
+      <label for="help-question" class="sr-only" data-text="helpPrompt"></label>
+      <input id="help-question" type="search" maxlength="200" data-placeholder="helpPlaceholder">
+      <button class="button primary" type="submit" data-text="ask"></button>
+    </form>
+    <div id="help-answer" class="help-answer" aria-live="polite"></div>
+  </dialog>
+  <noscript>C Lab requires JavaScript. / O C Lab precisa de JavaScript.</noscript>
+</body>
+</html>
