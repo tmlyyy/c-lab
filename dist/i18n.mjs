@@ -1,4 +1,10 @@
 const english = {
+  sourceFile: 'File', providedHeader: 'Provided header', allowedFunctions: 'Allowed library functions', noCalls: 'None',
+  objective: 'Goal', prototype: 'Prototype', parameters: 'Parameters', argumentsLabel: 'Command-line arguments',
+  writeMain: 'Write a complete program with main.',
+  functionOnly: 'Submit the function without main. The test runner calls it directly.',
+  stdoutLabel: 'Standard output', afterCall: 'After the call', returnLabel: 'Return value',
+  noWrite: 'No write', newlineNote: 'Quotes delimit the output. \\n represents a newline.',
   sourceLimit: "The C file exceeds the 64 KiB limit. Shorten it before running.",
   invalidRun: "The test request was invalid. Reload the exercise and try again.",
   browserUnsupported: "This browser cannot run the C toolchain. Try an up-to-date browser.",
@@ -208,6 +214,12 @@ const english = {
   aboutAffiliation: "Independent of 42",
 };
 const portuguese = {
+  sourceFile: 'Arquivo', providedHeader: 'Cabeçalho fornecido', allowedFunctions: 'Funções de biblioteca permitidas', noCalls: 'Nenhuma',
+  objective: 'Objetivo', prototype: 'Protótipo', parameters: 'Parâmetros', argumentsLabel: 'Argumentos da linha de comando',
+  writeMain: 'Escreva um programa completo com main.',
+  functionOnly: 'Entregue a função sem main. Os testes chamam a função diretamente.',
+  stdoutLabel: 'Saída padrão', afterCall: 'Após a chamada', returnLabel: 'Retorno',
+  noWrite: 'Sem escrita', newlineNote: 'As aspas delimitam a saída. \\n representa uma quebra de linha.',
   sourceLimit: "O arquivo C excede o limite de 64 KiB. Reduza o código antes de rodar.",
   invalidRun: "O pedido de teste é inválido. Reabra o exercício e tente novamente.",
   browserUnsupported: "Este navegador não consegue executar as ferramentas de C. Tente um navegador atualizado.",

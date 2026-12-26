@@ -16,6 +16,7 @@ lesson-guide.mjs
 lessons/guide-content.mjs
 lessons/guide-pilot.mjs
 lessons/legacy-traces.mjs
+lessons/statements.mjs
 lessons/level-0.mjs
 lessons/level-1.mjs
 lessons/level-2.mjs

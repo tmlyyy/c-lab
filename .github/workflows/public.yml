@@ -1,0 +1,39 @@
+name: Public checks
+on:
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  verify:
+    if: github.repository == 'tmlyyy/c-lab' && github.event.repository.private == false
+    runs-on: ubuntu-24.04
+    timeout-minutes: 55
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Catalog and statements
+        run: |
+          node tests/migration.mjs
+          node tests/runner.mjs --catalog
+          node tests/statements.mjs
+      - name: Static production build
+        run: sh scripts/build.sh
+      - name: Workers and reference solutions
+        run: |
+          node tests/safety.mjs
+          node tests/assets.mjs
+          node tests/norm.mjs
+          node tests/runner.mjs
+      - name: Editor, statements and workers under CSP
+        run: |
+          python3 -m venv "$RUNNER_TEMP/pw"
+          source "$RUNNER_TEMP/pw/bin/activate"
+          python -m pip install playwright==1.55.0
+          python -m playwright install --with-deps chromium firefox webkit
+          python tests/browser.py

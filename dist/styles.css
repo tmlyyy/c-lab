@@ -28,8 +28,8 @@
   --amber: #edc784;
   --rose: #ff9ba3;
   --editor-caret: #fff;
-  --editor-active: #282a32;
-  --editor-selection: #444451;
+  --editor-active: rgb(180 190 224 / 13%);
+  --editor-selection: #57416e;
   --mono: "JetBrains Mono", "SFMono-Regular", Consolas, monospace;
   --sans: "DM Sans", system-ui, sans-serif;
   font-family: var(--sans);
@@ -699,7 +699,7 @@ dialog pre { padding: .52rem .65rem; font-size: .86rem; margin: .3rem 0; }
 .norm-toggle:has(:checked) { color: var(--fg); }
 .norm-active .cm-content { position: relative; isolation: isolate; }
 .norm-active .cm-content::after { content: '80'; position: absolute; inset: 0 auto 0 calc(13px + 80ch); border-left: 1px dashed #918998; padding: 0 3px; color: var(--muted); pointer-events: none; }
-.norm-active .cm-content .cm-line.cm-norm-issue { background: #512c37; }
+.norm-active .cm-content .cm-line.cm-norm-issue { background: rgb(242 66 92 / 15%); }
 .norm-result { margin-block: 12px; border-block-start: 1px solid var(--line-muted); padding-block: 11px 4px; }
 .norm-status { display: grid; gap: 5px; padding: 0; margin: 0; list-style: none; }
 .norm-status li { display: flex; gap: 7px; align-items: baseline; }
@@ -730,3 +730,30 @@ dialog pre { padding: .52rem .65rem; font-size: .86rem; margin: .3rem 0; }
 .about-norm-cards .about-icon { background: #303137; border-radius: 8px; width: 42px; height: 38px; flex: 0 0 42px; }
 .about-norm-cards .about-card h3 { font-size: .9rem; }
 .norm-toggle:has(:disabled) { opacity: .72; cursor: default; }
+
+
+/* CodeMirror draws the selection behind the lines and injects its theme last. */
+#code-editor .cm-selectionLayer .cm-selectionBackground { background: #42364f; }
+#code-editor .cm-focused .cm-selectionLayer .cm-selectionBackground { background: var(--editor-selection); }
+#code-editor .cm-focused .cm-cursorLayer { animation: none; opacity: 1; }
+#code-editor .cm-cursor { box-shadow: 0 0 4px #ff5669; }
+
+.statement-info {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr);
+  margin: .65rem 0;
+  font-size: .9rem;
+}
+.statement-info dt, .statement-info dd, .statement-examples :is(th, td) {
+  margin: 0;
+  padding: .5rem;
+  border-bottom: 1px solid var(--line);
+  overflow-wrap: anywhere;
+  text-align: left;
+}
+.statement-info dt { color: var(--muted); }
+.statement-info dd, .statement-examples td { font: .85rem/1.6 var(--mono); white-space: pre-wrap; }
+.statement-examples { width: 100%; table-layout: fixed; border-collapse: collapse; }
+.statement-examples caption { margin: 1.2rem 0 .5rem; text-align: left; font-weight: 700; }
+.statement-examples th { background: var(--editor); font-size: .9rem; }
+.guide-content .signature { white-space: pre-wrap; overflow-wrap: anywhere; }

@@ -4,6 +4,7 @@ from pathlib import Path
 from threading import Thread
 from playwright.sync_api import sync_playwright
 import os, sys
+from editor_checks import check_editor, check_statements
 
 os.chdir(Path(__file__).resolve().parents[1]/'dist')
 policies = {}
@@ -47,6 +48,9 @@ with ThreadingHTTPServer(('127.0.0.1',0), Handler) as server, sync_playwright() 
         if len(sys.argv) > 1 and engine.name != sys.argv[1]:
             continue
         browser = engine.launch()
+        url = f'http://127.0.0.1:{server.server_port}/'
+        for mobile in (False, True):
+            check_editor(browser, url, mobile)
         page = browser.new_page()
         errors = []
         page.on('pageerror',lambda e:errors.append(str(e)))
@@ -66,6 +70,7 @@ with ThreadingHTTPServer(('127.0.0.1',0), Handler) as server, sync_playwright() 
         assert run(page,'void spare_slots(void){}','spare_slots')['key']=='compilationError'
         assert run(page,'int main(void){for(;;){}}')['key']=='timeout'
         assert run(page,Path('../tests/solutions/lab_ready.c').read_text())['passed']
+        check_statements(page)
         assert not errors, errors
         print(engine.name, browser.version, 'passed')
         browser.close()
