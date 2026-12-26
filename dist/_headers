@@ -21,10 +21,6 @@
 /*.mjs
   Content-Type: text/javascript; charset=utf-8
 
-/vendor/*.gz
-  Content-Type: application/octet-stream
-  ! Content-Encoding
-
 /vendor/norm-runtime/pyodide.asm.wasm
   Content-Type: application/wasm
 

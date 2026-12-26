@@ -1,11 +1,15 @@
 name: Verify C Lab
-on: [push, pull_request, workflow_dispatch]
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
 permissions:
   contents: read
 jobs:
   verify:
-    runs-on: ubuntu-latest
-    timeout-minutes: 30
+    if: github.repository == 'tmlyyy/c-lab' && github.event.repository.private == true
+    runs-on: ubuntu-24.04
+    timeout-minutes: 55
     steps:
       - uses: actions/checkout@v4
         with:
@@ -13,18 +17,65 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
-      - run: node tests/migration.mjs && node tests/runner.mjs --catalog
-      - run: sh scripts/build.sh
-      - run: node tests/safety.mjs && node tests/assets.mjs
-      - run: node tests/norm.mjs
-      - run: node tests/runner.mjs
-      - run: |
-          python3 -m pip install playwright==1.55.0
-          python3 -m playwright install --with-deps chromium firefox webkit
-          python3 tests/browser.py
-      - uses: actions/upload-artifact@v4
+      - name: Catalog and source checks
+        run: |
+          node tests/migration.mjs
+          node tests/runner.mjs --catalog
+          node tests/safety.mjs --source-only
+      - name: Production build with pinned LLVM and Norm
+        id: build
+        timeout-minutes: 20
+        env:
+          CLAB_EVIDENCE: '1'
+        run: sh scripts/build.sh
+      - name: Preserve license evidence for private review
         if: always()
+        uses: actions/upload-artifact@v4
         with:
           name: toolchain-inventory
-          path: llvm-inventory.json
-          retention-days: 5
+          path: |
+            llvm-inventory.json
+            evidence/
+            dist/vendor/toolchain-21/NOTICES.txt
+            dist/vendor/llvm-notices/
+            THIRD_PARTY_NOTICES.md
+          retention-days: 7
+      - name: Safety and binary integrity
+        if: "!cancelled() && steps.build.outcome == 'success'"
+        run: |
+          node tests/safety.mjs
+          node tests/assets.mjs
+      - name: Norm fixtures and bilingual guides
+        if: "!cancelled() && steps.build.outcome == 'success'"
+        run: node tests/norm.mjs
+      - name: LLVM Worker, 205 cases and terminal diagnostics
+        if: "!cancelled() && steps.build.outcome == 'success'"
+        run: node tests/runner.mjs
+      - name: Install browsers
+        id: browsers
+        if: "!cancelled() && steps.build.outcome == 'success'"
+        run: |
+          python3 -m venv "$RUNNER_TEMP/pw"
+          "$RUNNER_TEMP/pw/bin/pip" install playwright==1.55.0
+          "$RUNNER_TEMP/pw/bin/python" -m playwright install --with-deps chromium firefox webkit
+      - name: Both workers under CSP
+        if: "!cancelled() && steps.browsers.outcome == 'success'"
+        run: |
+          status=0
+          for engine in chromium firefox webkit; do
+            "$RUNNER_TEMP/pw/bin/python" tests/browser.py "$engine" || status=1
+          done
+          exit "$status"
+      - name: Validate final tree and record checksums
+        run: |
+          python3 scripts/check-release.py
+          find dist -type f -print0 | sort -z | xargs -0 sha256sum > SHA256SUMS
+          echo "Private build only. Redistribution review pending." >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: c-lab-v1.0.0-private
+          path: |
+            dist/
+            SHA256SUMS
+          if-no-files-found: error
+          retention-days: 7

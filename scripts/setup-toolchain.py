@@ -1,5 +1,6 @@
 """Prepare YoWASP from the integrity-pinned npm archive. No package scripts run."""
 from pathlib import Path
+import os
 import base64, hashlib, io, tarfile, urllib.request, json, sys, gzip, re
 
 root = Path(__file__).resolve().parents[1]
@@ -40,12 +41,20 @@ def build(data):
         meta = json.load(tar.extractfile('package/package.json'))
         if (meta['name'],meta['version']) != ('@yowasp/clang','21.1.4-3'):
             raise ValueError('Wrong package')
+        if os.getenv('CLAB_EVIDENCE') == '1':
+            evidence = root/'evidence'
+            evidence.mkdir(exist_ok=True)
+            (evidence/'clang-21.1.4-3.tgz').write_bytes(data)
+            (evidence/'package.json').write_text(json.dumps(meta, indent=2))
+            (evidence/'members.json').write_text(json.dumps(
+                [[m.name, m.size] for m in tar.getmembers()], indent=2))
+            print("YoWASP npm license field:", meta.get('license'))
         bundle = tar.extractfile('package/gen/bundle.js').read().decode()
         for item in tar:
             if not item.isfile():
                 continue
             name = Path(item.name).name
-            if re.match(r'^(license|notice|copying)',name,re.I):
+            if re.match(r'^(license|notice|copying|copyright)',name,re.I):
                 notices.append(item.name+'\n'+tar.extractfile(item).read().decode())
             if not re.fullmatch(r'package/gen/[\w.-]+\.(wasm|tar)',item.name):
                 continue

@@ -3,7 +3,7 @@ from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from threading import Thread
 from playwright.sync_api import sync_playwright
-import os
+import os, sys
 
 os.chdir(Path(__file__).resolve().parents[1]/'dist')
 policies = {}
@@ -44,11 +44,22 @@ def run(page,code,exercise='lab_ready'):
 with ThreadingHTTPServer(('127.0.0.1',0), Handler) as server, sync_playwright() as pw:
     Thread(target=server.serve_forever,daemon=True).start()
     for engine in (pw.chromium, pw.firefox, pw.webkit):
+        if len(sys.argv) > 1 and engine.name != sys.argv[1]:
+            continue
         browser = engine.launch()
         page = browser.new_page()
         errors = []
         page.on('pageerror',lambda e:errors.append(str(e)))
         page.goto(f'http://127.0.0.1:{server.server_port}/')
+        norm = page.evaluate("""source => new Promise(resolve => {
+          const w = new Worker('/norm-worker.mjs', {type:'module'});
+          const timer = setTimeout(() => finish('timeout'), 60000);
+          function finish(m) { clearTimeout(timer); w.terminate(); resolve(m); }
+          w.onerror = e => finish(e.message);
+          w.onmessage = e => finish(e.data);
+          w.postMessage({id:1, filename:'lab_ready.c', source});
+        })""", Path('../tests/solutions/lab_ready.c').read_text())
+        assert isinstance(norm,dict) and norm.get('diagnostics') == [], norm
         assert run(page,' ' * 65537)['key']=='sourceLimit'
         assert run(page,'int main(void){return );}')['key']=='compilationError'
         assert run(page,'#include <stdio.h>\nint main(void){puts("A");}')['key']=='forbiddenCalls'
