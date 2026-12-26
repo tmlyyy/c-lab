@@ -6,7 +6,7 @@
 
 # Pratique C no navegador
 
-**Candidata em validação.** Projeto independente da 42. [Privacidade](PRIVACY.md)
+**[Abrir o C Lab](https://c-lab-tmlyyy.thvics22.workers.dev/) · v1.0.0** Projeto independente da 42. [Privacidade](PRIVACY.md)
 
 O C Lab é uma plataforma educacional independente para tornar o aprendizado de C mais acessível, interativo e intuitivo. Escreva um programa, rode testes de verdade e use os resultados para entender o que ajustar.
 
@@ -48,11 +48,11 @@ Ative o **Modo Norm** no editor para usar a Norminette oficial 3.3.60 em um Work
 
 ## Arquitetura
 
-O Cloudflare Pages é a hospedagem estática planejada. Ele entrega arquivos. O código digitado vai do editor para os Workers locais e permanece no dispositivo.
+O Cloudflare Workers serve os arquivos estáticos. O código digitado vai do editor para os Workers locais e permanece no dispositivo.
 
 ```mermaid
 flowchart TD
-    H["Cloudflare Pages · arquivos estáticos"] --> UI
+    H["Cloudflare Workers · arquivos estáticos"] --> UI
     subgraph B["Navegador"]
       UI["Interface HTML, CSS e JavaScript"] --- E["Editor CodeMirror 6"]
       UI --- L["Armazenamento local · rascunhos e progresso"]
@@ -66,7 +66,7 @@ flowchart TD
     end
 ```
 
-[LLVM 21.1.4 · Cloudflare Pages](RELEASE.md)
+[LLVM 21.1.4 · Cloudflare Workers](RELEASE.md)
 
 ## Tecnologias
 
@@ -76,7 +76,7 @@ flowchart TD
 | Execução dos exercícios | C11, WebAssembly, Web Workers, Clang, LLD, WASI |
 | Verificação de estilo opcional | Norminette oficial, Pyodide, CPython |
 | Construção e testes | Node.js, npm, esbuild, Python, GitHub Actions |
-| Hospedagem estática | Cloudflare Pages |
+| Hospedagem estática | Cloudflare Workers |
 
 ## Como usar a plataforma
 

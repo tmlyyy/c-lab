@@ -1,6 +1,6 @@
 # Security policy
 
-[Current candidate findings and compiler comparison](RELEASE.md)
+[Release notes and verification](RELEASE.md)
 
 ## Supported version
 
@@ -26,6 +26,6 @@ Build-time dependencies are tracked in the npm lockfile. The build verifies the 
 
 See [Architecture and verification](RELEASE.md) for limits, coverage and maintenance notes.
 
-## Candidate status
+## Stable release
 
-There is no published stable version yet. Report against a precise commit and avoid posting personal data in issues. Treat compiler availability and provenance as release gates. See [current verification](RELEASE.md), [data retention](PRIVACY.md) and [hosting controls](RELEASE.md). Use a separate origin without privileged sessions. Do not use results for supervised grading.
+The first stable version is v1.0.0. Report against a precise commit and avoid posting personal data in issues. Treat compiler availability and provenance as release gates. See [current verification](RELEASE.md), [data retention](PRIVACY.md) and [hosting controls](RELEASE.md). Use a separate origin without privileged sessions. Do not use results for supervised grading.

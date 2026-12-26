@@ -6,7 +6,7 @@
 
 # Practice C in your browser
 
-**Release candidate under review.** Independent of 42. [Privacy](PRIVACY.md)
+**[Open C Lab](https://c-lab-tmlyyy.thvics22.workers.dev/) · v1.0.0** Independent of 42. [Privacy](PRIVACY.md)
 
 C Lab is an independent learning platform for making C more accessible, interactive, and easier to understand. Write a program, run it against real tests, and use the feedback to decide what to try next.
 
@@ -48,11 +48,11 @@ Switch on **Norm Mode** in the editor to run official Norminette 3.3.60 in a sep
 
 ## Architecture
 
-Cloudflare Pages is the proposed host. It serves static files. Source text passes from the editor to local browser workers and stays on the device.
+Cloudflare Workers serves the static files. Source text passes from the editor to local browser workers and stays on the device.
 
 ```mermaid
 flowchart TD
-    H["Cloudflare Pages · static assets"] --> UI
+    H["Cloudflare Workers · static assets"] --> UI
     subgraph B["Browser"]
       UI["HTML, CSS and JavaScript interface"] --- E["CodeMirror 6 editor"]
       UI --- L["Local storage · drafts and progress"]
@@ -66,7 +66,7 @@ flowchart TD
     end
 ```
 
-[LLVM 21.1.4 · Cloudflare Pages](RELEASE.md)
+[LLVM 21.1.4 · Cloudflare Workers](RELEASE.md)
 
 ## Stack
 
@@ -76,7 +76,7 @@ flowchart TD
 | Exercise execution | C11, WebAssembly, Web Workers, Clang, LLD, WASI |
 | Optional style checking | Official Norminette, Pyodide, CPython |
 | Build and tests | Node.js, npm, esbuild, Python, GitHub Actions |
-| Static delivery | Cloudflare Pages |
+| Static delivery | Cloudflare Workers |
 
 ## Use the workspace
 
