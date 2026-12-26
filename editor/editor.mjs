@@ -1,7 +1,7 @@
-import {countColumn, EditorState, EditorSelection, StateEffect, StateField, Transaction} from '@codemirror/state';
+import {countColumn, Prec, EditorState, EditorSelection, StateEffect, StateField, Transaction} from '@codemirror/state';
 import {Decoration, EditorView, drawSelection, highlightActiveLine, highlightActiveLineGutter, keymap, lineNumbers} from '@codemirror/view';
 import {
-  defaultKeymap, history, historyKeymap, indentLess, indentMore, temporarilySetTabFocusMode,
+  defaultKeymap, history, historyKeymap, undo, redo, isolateHistory, indentLess, indentMore, temporarilySetTabFocusMode,
 } from '@codemirror/commands';
 import {cpp} from '@codemirror/lang-cpp';
 import {bracketMatching, HighlightStyle, indentOnInput, indentUnit, syntaxHighlighting} from '@codemirror/language';
@@ -23,14 +23,13 @@ const theme = EditorView.theme({
   '.cm-scroller': {fontFamily: 'var(--mono)', fontSize: '.9rem', lineHeight: '1.58'},
   '.cm-content': {paddingBlock: '15px', caretColor: 'var(--editor-caret)'},
   '.cm-line': {paddingInline: '13px'},
-  '.cm-cursor': {borderLeft: '2px solid var(--editor-caret)', marginLeft: '-1px'},
+  '.cm-cursor': {borderLeft: '3px solid var(--editor-caret)', marginLeft: '-1px'},
   '.cm-gutters': {backgroundColor: 'var(--editor)', color: 'var(--muted)', borderRight: '1px solid var(--line-muted)'},
   '.cm-lineNumbers .cm-gutterElement': {minWidth: '40px', paddingInline: '8px'},
   '.cm-activeLine': {backgroundColor: 'var(--editor-active)'},
-  '.cm-activeLineGutter': {backgroundColor: 'var(--editor-active)', color: 'var(--fg)'},
-  '.cm-selectionBackground, &.cm-focused .cm-selectionBackground': {backgroundColor: 'var(--editor-selection)'},
-  '.cm-matchingBracket': {backgroundColor: '#455340', outline: '1px solid var(--green)'},
-  '.cm-nonmatchingBracket': {backgroundColor: '#552d37', outline: '1px solid var(--rose)'},
+  '.cm-activeLineGutter': {backgroundColor: 'var(--editor-active)', color: 'var(--fg)', boxShadow: 'inset 3px 0 var(--accent)'},
+  '.cm-matchingBracket': {backgroundColor: '#45534066', outline: '1px solid var(--green)'},
+  '.cm-nonmatchingBracket': {backgroundColor: '#552d3766', outline: '1px solid var(--rose)'},
 }, {dark: true});
 
 const styleMarks = StateEffect.define();
@@ -54,7 +53,7 @@ function tab(view) {
   if (state.readOnly) return false;
   if (state.selection.ranges.some(range => !range.empty)) return indentMore(view);
 
-  view.dispatch({...state.replaceSelection('\t'), annotations: Transaction.userEvent.of('input')});
+  view.dispatch({...state.replaceSelection('\t'), annotations: [Transaction.userEvent.of('input'), isolateHistory.of('full')]});
   return true;
 }
 
@@ -75,6 +74,9 @@ export function createCodeEditor(parent, {onChange, onCursor}) {
     indentOnInput(),
     closeBrackets(),
     history(),
+    // Some layouts report a lowercase z with Shift held. Match the modifier
+    // before CodeMirror tries its unshifted character binding.
+    Prec.highest(EditorView.domEventHandlers({keydown: handleHistory})),
     syntaxHighlighting(colors),
     theme,
     keymap.of([
@@ -94,6 +96,18 @@ export function createCodeEditor(parent, {onChange, onCursor}) {
     const cursor = view.state.selection.main.head;
     const line = view.state.doc.lineAt(cursor);
     onCursor(line.number, countColumn(line.text.slice(0, cursor - line.from), view.state.tabSize) + 1);
+  }
+
+  function handleHistory(event) {
+    if (view.state.readOnly || event.defaultPrevented || event.isComposing || event.altKey ||
+        !(event.ctrlKey || event.metaKey)) return false;
+    const key = event.key.toLowerCase();
+    if (key !== 'z' && !(key === 'y' && !event.shiftKey)) return false;
+    event.preventDefault();
+    const command = event.shiftKey || key === 'y' ? redo : undo;
+    command(view);
+    if (!view.hasFocus) view.focus();
+    return true;
   }
 
   return {
@@ -127,6 +141,8 @@ export function createCodeEditor(parent, {onChange, onCursor}) {
       view.scrollDOM.scrollTop = cached ? saved.top : 0;
       reportCursor();
     },
+    focus() { view.focus(); },
+    handleHistory,
     text() {
       return view.state.doc.toString();
     },

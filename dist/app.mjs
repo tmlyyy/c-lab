@@ -1,3 +1,4 @@
+import {statements} from './lessons/statements.mjs';
 import {sourceFits} from './input-limits.mjs';
 import {checkStyle} from './norm-client.mjs';
 import {normGuidance} from './norm-guidance.mjs';
@@ -407,7 +408,11 @@ function renderFiles() {
   const files = [[exercise.file, 'source']];
   if (exercise.headerName) files.push([exercise.headerName, 'header']);
   $('editor-files').replaceChildren(...files.map(([name, key]) => {
-    const control = button(name, 'file-tab', () => openFile(key));
+    const control = button(name, 'file-tab', () => {
+      openFile(key);
+      if (key === 'source') editor.focus();
+      else $('editor-files').querySelector('[aria-pressed="true"]').focus();
+    });
     control.setAttribute('aria-pressed', String(activeFile === key));
     if (key === 'header') control.title = t('suppliedFile');
     return control;
@@ -466,9 +471,66 @@ function output(value) {
   if (value === '') result.setAttribute('aria-label', t('empty'));
   return result;
 }
+function renderStatement(container, exercise, track) {
+  const {objective, parameters, result} = local(statements[exercise.id]);
+  const program = exercise.kind === 'program';
+  const mutation = exercise.signature?.startsWith('void');
+  const heading = t(program ? 'stdoutLabel' : mutation ? 'afterCall' : 'returnLabel');
+  const info = node('dl', '', 'statement-info');
+  function field(label, value) {
+    info.append(node('dt', label), node('dd', value));
+  }
+  field(t('sourceFile'), exercise.file);
+  if (exercise.headerName) field(t('providedHeader'), exercise.headerName);
+  field(t('allowedFunctions'), exercise.allowed.join(', ') || t('noCalls'));
+  container.append(node('strong', exercise.id + ' · ' + t(exercise.level)), info,
+    node('h2', t('objective')), node('p', objective, 'description'));
+  if (program) {
+    container.append(node('p', t('writeMain')));
+  } else {
+    container.append(node('h2', t('prototype')), node('pre', exercise.signature + ';', 'signature'),
+      node('p', t('functionOnly'), 'muted'));
+  }
+  container.append(node('h2', t(program ? 'argumentsLabel' : 'parameters')), node('p', parameters),
+    node('h2', heading), node('p', result));
+  const restrictions = node('ul', '', 'restriction-list');
+  for (const rule of local(exercise.text).rules) {
+    if (program && rule.startsWith('ac ')) continue; // Already described in the arguments section.
+    restrictions.append(node('li', rule));
+  }
+  container.append(node('h2', t('restrictions')), restrictions);
+  const table = node('table', '', 'statement-examples');
+  table.createCaption().textContent = t('examples');
+  const header = table.createTHead().insertRow();
+  for (const label of [t('input'), heading]) {
+    const th = node('th', label);
+    th.scope = 'col';
+    header.append(th);
+  }
+  const body = table.createTBody();
+  const stringResult = program || /^(char\s+\*|void\s+\w+\(char \*)/.test(exercise.signature);
+  for (const test of track ? exercise.cases.slice(0, 1) : exercise.cases) {
+    const row = body.insertRow();
+    const args = test.args.map((arg, i) => {
+      if (arg === null) return 'NULL';
+      if (exercise.signature?.includes('char mark') && i === test.args.length - 1) {
+        return "'" + arg + "'";
+      }
+      return JSON.stringify(arg);
+    });
+    row.insertCell().textContent = args.join(', ') || t('noArguments');
+    // The pointer harness reports "OK" for a safe NULL call, not a return value.
+    row.insertCell().textContent = exercise.id === 'limit_reading' && test.args[0] === null
+      ? t('noWrite') : stringResult ? JSON.stringify(test.expected) : test.expected;
+  }
+  container.append(table);
+  if (program) container.append(node('p', t('newlineNote'), 'case-note'));
+  if (track) container.append(node('p', t('challengeNote'), 'case-note'));
+}
+
 function renderGuide(moveFocus = false) {
   const {exercise, track} = route;
-  const {description, rules, hints} = local(exercise.text);
+  const {hints} = local(exercise.text);
   const container = $('guide-content');
   const tab = view.tab;
   container.classList.toggle('pilot-reading', tab === 'pseudocode' || tab === 'execution');
@@ -486,27 +548,7 @@ function renderGuide(moveFocus = false) {
   container.setAttribute('aria-labelledby', 'tab-' + tab);
   container.replaceChildren();
   if (tab === 'description') {
-    container.append(node('p', description, 'description'), node('code', exercise.file));
-    if (exercise.signature) container.append(node('pre', exercise.signature + ';', 'signature'));
-    container.append(node('h2', t('examples')));
-    exercise.cases.slice(0, track ? 1 : 2).forEach((test, index) => {
-      const example = node('div', '', 'example');
-      const rows = [[t('input'), node('pre', inputFor(test))], [t('expected'), output(test.expected)]];
-      example.append(node('h3', t('exampleN', {number: index + 1})), ...rows.map(([label, content]) => {
-        const row = node('div', '', 'example-row');
-        row.append(node('span', label), content);
-        return row;
-      }));
-      container.append(example);
-    });
-    const restrictions = node('ul', '', 'restriction-list');
-    restrictions.append(...rules.map(rule => node('li', rule)));
-    container.append(node('h2', t('restrictions')), restrictions);
-    const libraries = node('div', '', 'library-calls');
-    libraries.append(node('span', t('codeRules')), exercise.allowed.length
-      ? node('code', exercise.allowed.join(', ')) : node('span', t('noLibrary'), 'muted'));
-    container.append(libraries);
-    if (track) container.append(node('p', t('challengeNote'), 'case-note'));
+    renderStatement(container, exercise, track);
     return;
   }
   if (tab === 'hints') {
@@ -998,6 +1040,12 @@ $('reset-dialog').addEventListener('close', () => {
   if ($('reset-dialog').returnValue === 'reset') editor.reset(route.exercise.starter);
 });
 document.addEventListener('keydown', event => {
+  // A file/guide tab or the language picker may still have focus after a switch.
+  // Leave native text inputs, dialogs and CodeMirror's own keymap alone.
+  if (route.exercise && activeFile === 'source' &&
+      event.target.matches('#locale, .file-tab, [data-guide], button[data-pane]') &&
+      $('code-editor').getClientRects().length && !document.querySelector('dialog[open]') &&
+      editor.handleHistory(event)) return;
   if (!route.exercise || !(event.ctrlKey || event.metaKey) || event.key !== 'Enter' || document.querySelector('dialog[open]')) return;
   event.preventDefault();
   if (!event.repeat) run();
